@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>琥珀心光 · 公众号智能运营工作台</title>
+<style>
+:root{--amber:#D4A574;--amber-dark:#8B6914;--amber-light:#FFF8F0;--text:#2D2D2D;--gray:#666;--light-gray:#f5f5f5;--border:#e0e0e0;--white:#fff;--green:#4CAF50;--red:#E57373;--shadow:0 2px 12px rgba(0,0,0,0.08);}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#fafafa;color:var(--text);line-height:1.6}
+.header{background:linear-gradient(135deg,var(--amber) 0%,#C4956A 100%);color:#fff;padding:24px 20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.header h1{font-size:24px;font-weight:600;letter-spacing:1px}
+.header p{font-size:13px;opacity:0.9;margin-top:4px}
+.nav{display:flex;justify-content:center;gap:8px;padding:12px 16px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:72px;z-index:99;flex-wrap:wrap}
+.nav-btn{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:var(--white);color:var(--gray);cursor:pointer;font-size:13px;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{border-color:var(--amber);color:var(--amber-dark)}
+.nav-btn.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+.container{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--white);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:17px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title .icon{width:28px;height:28px;background:var(--amber-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--amber-dark)}
+.btn{background:var(--amber);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-size:14px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--amber-dark);transform:translateY(-1px)}
+.btn-outline{background:var(--white);color:var(--amber-dark);border:1.5px solid var(--amber)}
+.btn-outline:hover{background:var(--amber-light)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.select,textarea,input[type="text"],input[type="number"]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .2s}
+.select:focus,textarea:focus,input:focus{outline:none;border-color:var(--amber)}
+textarea{resize:vertical;min-height:80px}
+.form-row{margin-bottom:14px}
+.form-label{font-size:13px;color:var(--gray);margin-bottom:6px;display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;background:var(--amber-light);color:var(--amber-dark);margin:2px;cursor:pointer;transition:all .2s}
+.tag:hover{background:var(--amber);color:#fff}
+.tag.active{background:var(--amber);color:#fff}
+.result-box{background:var(--amber-light);border-radius:10px;padding:16px;margin-top:14px;border-left:3px solid var(--amber)}
+.result-box h4{color:var(--amber-dark);margin-bottom:8px;font-size:15px}
+.result-box pre{white-space:pre-wrap;font-family:inherit;font-size:14px;color:var(--text);line-height:1.8}
+.copy-btn{float:right;background:var(--white);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--gray)}
+.copy-btn:hover{border-color:var(--amber);color:var(--amber-dark)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.cal-header{text-align:center;font-size:12px;color:var(--gray);padding:6px;font-weight:600}
+.cal-day{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:70px;cursor:pointer;transition:all .2s;position:relative}
+.cal-day:hover{border-color:var(--amber);box-shadow:var(--shadow)}
+.cal-day .date-num{font-size:12px;font-weight:600;color:var(--gray);margin-bottom:4px}
+.cal-day .cal-tag{font-size:10px;padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-day .tag-case{background:#FFE4C4;color:#8B4513}
+.cal-day .tag-kg{background:#E8F5E9;color:#2E7D32}
+.cal-day .tag-emotion{background:#E3F2FD;color:#1565C0}
+.cal-day .tag-qa{background:#F3E5F5;color:#7B1FA2}
+.cal-day.today{background:var(--amber-light);border-color:var(--amber)}
+.stat-card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--amber-light);border-radius:10px}
+.stat-num{font-size:28px;font-weight:700;color:var(--amber-dark)}
+.stat-label{font-size:12px;color:var(--gray)}
+.progress-bar{height:8px;background:var(--light-gray);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber-dark));border-radius:4px;transition:width .5s ease}
+.preview-box{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px;margin-top:12px;font-size:15px;line-height:2;max-width:375px;margin-left:auto;margin-right:auto}
+.preview-box h2{font-size:20px;color:var(--text);margin-bottom:12px;text-align:center}
+.preview-box .author{text-align:center;color:var(--gray);font-size:12px;margin-bottom:16px}
+.preview-box p{margin-bottom:12px;text-align:justify}
+.preview-box .highlight{background:var(--amber-light);padding:2px 6px;border-radius:4px;color:var(--amber-dark)}
+.preview-box .divider{text-align:center;color:var(--border);margin:16px 0;font-size:14px}
+.preview-box .cta{background:var(--amber-light);padding:14px;border-radius:8px;text-align:center;margin-top:16px}
+.preview-box .cta-btn{background:var(--amber);color:#fff;padding:8px 20px;border-radius:6px;display:inline-block;margin-top:8px;font-size:13px}
+.tool-section{margin-bottom:20px}
+.empty-state{text-align:center;padding:40px;color:var(--gray);font-size:14px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:90%;max-height:80vh;overflow-y:auto}
+.modal h3{margin-bottom:16px}
+.modal-close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray)}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>琥珀心光 · 智能运营工作台</h1>
+  <p>选题 · 写作 · 排版 · 发布 · 数据 一站式解决方案</p>
+</div>
+<div class="nav">
+  <button class="nav-btn active" data-section="topic">选题生成</button>
+  <button class="nav-btn" data-section="outline">文章大纲</button>
+  <button class="nav-btn" data-section="editor">排版预览</button>
+  <button class="nav-btn" data-section="calendar">内容日历</button>
+  <button class="nav-btn" data-section="data">数据看板</button>
+  <button class="nav-btn" data-section="material">素材库</button>
+</div>
+
+<div class="container">
+
+<!-- ========== 选题生成 ========== -->
+<div class="section active" id="topic">
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span>智能选题生成器</div>
+    <div class="form-row">
+      <label class="form-label">选择栏目</label>
+      <div id="topic-categories">
+        <span class="tag active" data-cat="case">琥珀观心（案例）</span>
+        <span class="tag" data-cat="knowledge">心理学小课堂</span>
+        <span class="tag" data-cat="emotion">心灵笔记</span>
+        <span class="tag" data-cat="qa">读者答疑</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">目标痛点/关键词（可选，用空格分隔）</label>
+      <input type="text" id="topic-keywords" placeholder="例如：焦虑 职场 亲密关系 自我接纳">
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="generateTopics()">🎲 生成5个选题</button>
+      <button class="btn btn-outline btn-sm" onclick="generateTopics(1)">生成1个</button>
+    </div>
+    <div id="topic-result"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔥</span>热门选题模板</div>
+    <div id="hot-topics">
+      <div class="tag" onclick="useTopic(this)">那个总说"我没事"的女孩，其实已经在崩溃边缘</div>
+      <div class="tag" onclick="useTopic(this)">你不是太敏感，你只是太累了</div>
+      <div class="tag" onclick="useTopic(this)">为什么你总是吸引"渣"人格的人？</div>
+      <div class="tag" onclick="useTopic(this)">3个心理学技巧，帮你应对焦虑发作</div>
+      <div class="tag" onclick="useTopic(this)">总在深夜焦虑？心理学家教你三步自我调节</div>
+      <div class="tag" onclick="useTopic(this)">如何与父母建立健康的心理边界</div>
+      <div class="tag" onclick="useTopic(this)">"讨好型人格"自救指南：学会说"不"</div>
+      <div class="tag" onclick="useTopic(this)">职场PUA的3个信号，你中招了吗？</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 文章大纲 ========== -->
+<div class="section" id="outline">
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span>文章大纲生成器</div>
+    <div class="form-row">
+      <label class="form-label">文章标题</label>
+      <input type="text" id="outline-title" placeholder="输入文章标题">
+    </div>
+    <div class="form-row">
+      <label class="form-label">文章类型</label>
+      <select class="select" id="outline-type">
+        <option value="case">案例故事型</option>
+        <option value="knowledge">知识科普型</option>
+        <option value="emotion">情感共鸣型</option>
+        <option value="qa">问答解疑型</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">核心观点/金句（可选）</label>
+      <input type="text" id="outline-keypoint" placeholder="例如：真正的强大，是允许自己脆弱">
+    </div>
+    <button class="btn" onclick="generateOutline()">✨ 生成文章大纲</button>
+    <div id="outline-result"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span>写作模板速查</div>
+    <div class="grid-2">
+      <div style="padding:14px;background:var(--amber-light);border-radius:10px;">
+        <strong style="color:var(--amber-dark);font-size:14px;">案例故事型</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:8px;">钩子开头→案例叙述→心理学分析→读者共鸣→行动建议→引导互动</p>
+      </div>
+      <div style="padding:14px;background:#E8F5E9;border-radius:10px;">
+        <strong style="color:#2E7D32;font-size:14px;">知识科普型</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:8px;">痛点引入→概念解释→3个方法→案例佐证→工具推荐→关注引导</p>
+      </div>
+      <div style="padding:14px;background:#E3F2FD;border-radius:10px;">
+        <strong style="color:#1565C0;font-size:14px;">情感共鸣型</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:8px;">场景描写→情感递进→金句升华→温暖结尾→转发引导</p>
+      </div>
+      <div style="padding:14px;background:#F3E5F5;border-radius:10px;">
+        <strong style="color:#7B1FA2;font-size:14px;">问答解疑型</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:8px;">读者提问→问题拆解→心理学视角→具体建议→延伸阅读</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 排版预览 ========== -->
+<div class="section" id="editor">
+  <div class="card">
+    <div class="card-title"><span class="icon">🎨</span>公众号排版预览</div>
+    <div class="form-row">
+      <label class="form-label">文章标题</label>
+      <input type="text" id="preview-title" value="你不是太敏感，你只是太累了" oninput="updatePreview()">
+    </div>
+    <div class="form-row">
+      <label class="form-label">正文内容（支持Markdown简单格式）</label>
+      <textarea id="preview-body" rows="8" oninput="updatePreview()">生活中，你是不是也经常这样：
+
+别人的一句话，你能在心里反复咀嚼一整天；
+聚会结束，你总在复盘自己有没有说错话；
+明明已经很努力，却还是觉得自己做得不够好。
+
+如果你也是这样的"高敏感"人群，我想告诉你：
+
+**你不是太敏感，你只是太累了。**
+
+高敏感不是缺陷，而是一种天赋。研究表明，高敏感人群拥有更丰富的内心世界和更强的共情能力。但问题是，我们常常把这种天赋用在了"过度反思"上。
+
+## 为什么你会这么累？
+
+因为你的大脑一直在"后台运行"——即使身体在休息，思维却从未停止。
+
+## 如何与自己和解？
+
+1. **允许自己"不优秀"**
+   完美主义是高敏感人群的最大消耗。试着对自己说："我已经够好了。"
+
+2. **建立"情绪边界"**
+   学会区分"别人的情绪"和"自己的情绪"。你不是所有人的情绪垃圾桶。
+
+3. **给自己"充电时间"**
+   每天留出30分钟独处时间，什么都不做，只是静静地和自己待在一起。
+
+---
+
+愿你能温柔地对待自己，就像你温柔地对待这个世界一样。
+
+如果你也有类似的感受，欢迎在评论区分享你的故事。🌿</textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">底部CTA（行动引导）</label>
+      <select class="select" id="preview-cta" onchange="updatePreview()">
+        <option value="follow">关注公众号，领取《情绪管理手册》</option>
+        <option value="consult">预约一对一心理咨询，首次体验价99元</option>
+        <option value="group">加入"情绪煎炼营"免费社群</option>
+        <option value="course">报名21天情绪管理训练营</option>
+        <option value="share">觉得有帮助？转发给需要的朋友</option>
+      </select>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-outline btn-sm" onclick="copyArticle()">📋 复制到公众号</button>
+      <button class="btn btn-outline btn-sm" onclick="exportHTML()">💾 导出HTML</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">👁️</span>排版预览</div>
+    <div id="preview-box" class="preview-box"></div>
+  </div>
+</div>
+
+<!-- ========== 内容日历 ========== -->
+<div class="section" id="calendar">
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span>内容发布日历</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <button class="btn btn-sm btn-outline" onclick="changeMonth(-1)">◀ 上月</button>
+      <span id="cal-month" style="font-weight:600;font-size:16px;"></span>
+      <button class="btn btn-sm btn-outline" onclick="changeMonth(1)">下月 ▶</button>
+    </div>
+    <div class="calendar-grid" id="cal-header">
+      <div class="cal-header">日</div><div class="cal-header">一</div><div class="cal-header">二</div><div class="cal-header">三</div><div class="cal-header">四</div><div class="cal-header">五</div><div class="cal-header">六</div>
+    </div>
+    <div class="calendar-grid" id="cal-grid"></div>
+    <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:12px;">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#FFE4C4;border-radius:2px;margin-right:4px;"></span>琥珀观心</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#E8F5E9;border-radius:2px;margin-right:4px;"></span>心理学小课堂</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#E3F2FD;border-radius:2px;margin-right:4px;"></span>心灵笔记</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#F3E5F5;border-radius:2px;margin-right:4px;"></span>读者答疑</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">➕</span>添加/编辑发布计划</div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">日期</label>
+        <input type="date" id="plan-date">
+      </div>
+      <div class="form-row">
+        <label class="form-label">栏目</label>
+        <select class="select" id="plan-type">
+          <option value="case">琥珀观心（案例）</option>
+          <option value="knowledge">心理学小课堂</option>
+          <option value="emotion">心灵笔记</option>
+          <option value="qa">读者答疑</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">选题/标题</label>
+      <input type="text" id="plan-title" placeholder="输入文章标题">
+    </div>
+    <div class="form-row">
+      <label class="form-label">状态</label>
+      <select class="select" id="plan-status">
+        <option value="planned">计划中</option>
+        <option value="writing">写作中</option>
+        <option value="review">待审核</option>
+        <option value="done">已发布</option>
+      </select>
+    </div>
+    <button class="btn" onclick="addPlan()">💾 保存计划</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span>本周计划</div>
+    <div id="week-plans"></div>
+  </div>
+</div>
+
+<!-- ========== 数据看板 ========== -->
+<div class="section" id="data">
+  <div class="grid-2">
+    <div class="card stat-card">
+      <div>
+        <div class="stat-num" id="stat-fans">170</div>
+        <div class="stat-label">公众号粉丝</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:17%"></div></div>
+        <div class="stat-label" style="margin-top:4px;">目标: 1000 (17%)</div>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div>
+        <div class="stat-num" id="stat-income">0</div>
+        <div class="stat-label">本月变现(元)</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+        <div class="stat-label" style="margin-top:4px;">目标: 3000 (0%)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span>数据记录</div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label class="form-label">日期</label>
+        <input type="date" id="data-date">
+      </div>
+      <div class="form-row">
+        <label class="form-label">文章标题</label>
+        <input type="text" id="data-title" placeholder="文章标题">
+      </div>
+      <div class="form-row">
+        <label class="form-label">阅读量</label>
+        <input type="number" id="data-reads" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">新增粉丝</label>
+        <input type="number" id="data-newfans" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">点赞数</label>
+        <input type="number" id="data-likes" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">在看数</label>
+        <input type="number" id="data-watches" placeholder="0">
+      </div>
+    </div>
+    <button class="btn" onclick="addData()">➕ 添加数据记录</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📈</span>数据趋势</div>
+    <div id="data-list" style="max-height:300px;overflow-y:auto;">
+      <div class="empty-state">暂无数据记录，请在上方添加</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 素材库 ========== -->
+<div class="section" id="material">
+  <div class="card">
+    <div class="card-title"><span class="icon">✍️</span>爆款标题公式</div>
+    <div id="title-formulas">
+      <div class="tag" onclick="fillTitle(this)">那个总...的人，其实...</div>
+      <div class="tag" onclick="fillTitle(this)">你不是太...，你只是太...</div>
+      <div class="tag" onclick="fillTitle(this)">为什么你总是...？</div>
+      <div class="tag" onclick="fillTitle(this)">3个...技巧，帮你...</div>
+      <div class="tag" onclick="fillTitle(this)">总在...？心理学家教你...</div>
+      <div class="tag" onclick="fillTitle(this)">如何与...建立...</div>
+      <div class="tag" onclick="fillTitle(this)">"...型人格"自救指南</div>
+      <div class="tag" onclick="fillTitle(this)">...的3个信号，你...了吗？</div>
+    </div>
+    <div class="form-row" style="margin-top:12px;">
+      <input type="text" id="custom-title" placeholder="用上面的公式填入内容...">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🖼️</span>配图建议</div>
+    <div class="grid-2">
+      <div style="padding:14px;background:var(--amber-light);border-radius:10px;">
+        <strong style="color:var(--amber-dark);font-size:14px;">案例故事类</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">温暖色调、人物剪影、窗边光影、咖啡杯、书本特写</p>
+      </div>
+      <div style="padding:14px;background:#E8F5E9;border-radius:10px;">
+        <strong style="color:#2E7D32;font-size:14px;">知识科普类</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">简洁插画、信息图表、大脑示意图、清单样式图</p>
+      </div>
+      <div style="padding:14px;background:#E3F2FD;border-radius:10px;">
+        <strong style="color:#1565C0;font-size:14px;">情感共鸣类</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">日落/日出、植物生长、星空、手写文字、治愈系风景</p>
+      </div>
+      <div style="padding:14px;background:#F3E5F5;border-radius:10px;">
+        <strong style="color:#7B1FA2;font-size:14px;">读者答疑类</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">对话框设计、Q&A排版、便签纸风格、灯泡图标</p>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--gray);margin-top:12px;">💡 配图工具推荐：Canva、创客贴、稿定设计 | 免费图库：Unsplash、Pexels、Pixabay</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💬</span>互动话术模板</div>
+    <div id="chat-templates">
+      <div class="result-box" style="margin-bottom:10px;">
+        <button class="copy-btn" onclick="copyText(this)">复制</button>
+        <pre>你在生活中是否也遇到过类似的情况？欢迎在评论区分享你的故事，我会挑选3位读者送出免费微咨询机会。</pre>
+      </div>
+      <div class="result-box" style="margin-bottom:10px;">
+        <button class="copy-btn" onclick="copyText(this)">复制</button>
+        <pre>如果这篇文章对你有帮助，记得点赞+在看，转发给可能需要的朋友。关注「琥珀心光」，回复「手册」领取《情绪管理实用手册》。</pre>
+      </div>
+      <div class="result-box" style="margin-bottom:10px;">
+        <button class="copy-btn" onclick="copyText(this)">复制</button>
+        <pre>你最近的困扰是什么？在评论区留言，下期「读者答疑」或许就能帮到你。</pre>
+      </div>
+      <div class="result-box" style="margin-bottom:10px;">
+        <button class="copy-btn" onclick="copyText(this)">复制</button>
+        <pre>每个人的内心都值得被温柔以待。如果你正在经历困难，请记住：寻求帮助不是软弱，而是勇敢。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🎯</span>发布时段建议</div>
+    <div class="grid-2">
+      <div style="padding:14px;background:#FFF3E0;border-radius:10px;">
+        <strong style="color:#E65100;font-size:14px;">最佳时段</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">早 7:00-8:30（通勤阅读）<br>午 12:00-13:30（午休时间）<br>晚 21:00-22:30（睡前放松）</p>
+      </div>
+      <div style="padding:14px;background:#E0F7FA;border-radius:10px;">
+        <strong style="color:#00838F;font-size:14px;">你的栏目推荐</strong>
+        <p style="font-size:12px;color:var(--gray);margin-top:6px;">案例故事 → 晚 21:00<br>知识科普 → 午 12:00<br>情感共鸣 → 晚 21:00<br>读者答疑 → 早 8:00</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ========== Navigation ==========
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.section).classList.add('active');
+  });
+});
+
+// ========== Topic Generator ==========
+const topicDB={
+  case:{
+    prefixes:['那个总说"..."的人，其实...','你有没有遇到过这样的...','一个...的故事，让我重新思考...','"我没事"背后，是一个...的灵魂','当...遇上心理学，会发生什'],
+    themes:['焦虑','抑郁倾向','高敏感人格','讨好型人格','原生家庭创伤','职场 burnout','亲密关系困境','自我怀疑','社交恐惧','情绪压抑']
+  },
+  knowledge:{
+    prefixes:['3个心理学技巧，帮你...','心理学家告诉你：为什么你总是...','从心理学角度看，...的真相','认知行为疗法：如何...','情绪调节的5个维度：...'],
+    themes:['管理焦虑情绪','建立心理边界','提升自我接纳','应对负面思维','改善睡眠质量','缓解社交压力','培养内在安全感','处理愤怒情绪']
+  },
+  emotion:{
+    prefixes:['你不是太...，你只是太...','愿每一个...的你，都能被世界温柔以待','写给...的你：你值得被好好爱着','深夜写给...的人','如果你也在...，请进来看看'],
+    themes:['感到疲惫','在努力中迷失','被误解和忽视','承受着无形的压力','不敢表达自己','在关系中委屈自己','对未来感到迷茫','觉得自己不够好']
+  },
+  qa:{
+    prefixes:['读者问：...怎么办？','关于...，心理咨询师这样说','"我觉得自己..."这正常吗？','咨询室里的故事：...','来访者最常问的10个问题：...'],
+    themes:['总是控制不住想太多','和伴侣沟通总是吵架','父母过度干涉我的生活','工作中总是被PUA','感觉自己有抑郁倾向','无法从上一段感情中走出来']
+  }
+};
+let currentCat='case';
+document.querySelectorAll('#topic-categories .tag').forEach(tag=>{
+  tag.addEventListener('click',()=>{
+    document.querySelectorAll('#topic-categories .tag').forEach(t=>t.classList.remove('active'));
+    tag.classList.add('active');
+    currentCat=tag.dataset.cat;
+  });
+});
+function generateTopics(count=5){
+  const db=topicDB[currentCat];
+  const keywords=document.getElementById('topic-keywords').value.trim();
+  const kwList=keywords?keywords.split(/\s+/):[];
+  let results=[];
+  for(let i=0;i<count;i++){
+    let p=db.prefixes[Math.floor(Math.random()*db.prefixes.length)];
+    let t=db.themes[Math.floor(Math.random()*db.themes.length)];
+    if(kwList.length>0) t=kwList[Math.floor(Math.random()*kwList.length)];
+    let title=p.replace('...',t).replace('...','').replace('...','被看见');
+    if(title.includes('...')) title=title.replace('...',db.themes[Math.floor(Math.random()*db.themes.length)]);
+    results.push({title,cat:currentCat});
+  }
+  const catNames={case:'琥珀观心',knowledge:'心理学小课堂',emotion:'心灵笔记',qa:'读者答疑'};
+  let html='<div class="result-box"><h4>生成的选题</h4>';
+  results.forEach((r,i)=>{
+    html+=`<div style="padding:10px 0;border-bottom:1px dashed #ddd;"><strong style="color:var(--amber-dark);">${i+1}. [${catNames[r.cat]}]</strong><br><span style="font-size:15px;">${r.title}</span><button class="copy-btn" onclick="copyText(this)" style="float:none;margin-left:10px;">复制</button></div>`;
+  });
+  html+='</div>';
+  document.getElementById('topic-result').innerHTML=html;
+}
+function useTopic(el){document.getElementById('outline-title').value=el.textContent;document.querySelector('[data-section="outline"]').click();}
+function fillTitle(el){document.getElementById('custom-title').value=el.textContent;}
+
+// ========== Outline Generator ==========
+function generateOutline(){
+  const title=document.getElementById('outline-title').value.trim();
+  const type=document.getElementById('outline-type').value;
+  const kp=document.getElementById('outline-keypoint').value.trim();
+  if(!title){alert('请输入文章标题');return;}
+  const outlines={
+    case:`<strong>一、钩子开头（200字）</strong>
+• 用场景化描写抓住读者注意力
+• 引出一个真实的情感困境
+${kp?`• 金句点题："${kp}"`:''}
+
+<strong>二、案例叙述（800字）</strong>
+• 来访者背景（化名，保护隐私）
+• 具体的困扰和表现
+• 关键的转折点或触动瞬间
+
+<strong>三、心理学分析（600字）</strong>
+• 从专业角度解读案例中的心理机制
+• 引用相关心理学概念（如依恋理论、认知偏差等）
+• 让读者看到"原来这不是我一个人的问题"
+
+<strong>四、读者共鸣与启发（400字）</strong>
+• 延伸到普遍的生活场景
+• 给读者的情感支持："你并不孤单"
+
+<strong>五、行动建议（300字）</strong>
+• 2-3个可操作的自我关怀方法
+• 鼓励读者迈出第一步
+
+<strong>六、互动引导</strong>
+• "你在生活中是否也遇到过类似的情况？"
+• 关注引导 + 免费资料领取`,
+    knowledge:`<strong>一、痛点引入（300字）</strong>
+• 描述一个常见的困扰场景
+• 引发读者"这说的不就是我吗"的共鸣
+
+<strong>二、概念解释（500字）</strong>
+• 用通俗易懂的语言解释心理学概念
+• 避免过多术语，必要时用比喻
+
+<strong>三、3个实用方法（800字）</strong>
+• 方法1：具体步骤 + 使用场景
+• 方法2：具体步骤 + 使用场景
+• 方法3：具体步骤 + 使用场景
+
+<strong>四、案例佐证（400字）</strong>
+• 简短的案例说明方法如何起效
+
+<strong>五、工具推荐（200字）</strong>
+• 推荐一个实用的工具或练习
+• 引导关注获取完整版
+
+<strong>六、总结与行动</strong>
+• 3句话总结核心要点
+• 鼓励读者今天就开始尝试`,
+    emotion:`<strong>一、场景描写（300字）</strong>
+• 细腻的情感场景，让读者"代入"
+• 用第二人称"你"增加亲切感
+
+<strong>二、情感递进（600字）</strong>
+• 层层深入，描述内心的挣扎和矛盾
+• 承认脆弱："感到累并不可耻"
+
+<strong>三、温暖接纳（500字）</strong>
+• 给予情感上的理解和支持
+• ${kp?`核心金句："${kp}"`:''}
+
+<strong>四、微小行动（300字）</strong>
+• 不需要大改变，从一个微小的自我关怀开始
+
+<strong>五、温暖结尾（200字）</strong>
+• 诗意的、治愈的文字
+• 让读者带着温暖离开
+
+<strong>六、传播引导</strong>
+• "如果你觉得这篇文章温暖了你，请转发给可能需要的人"`,
+    qa:`<strong>一、读者提问（200字）</strong>
+• 呈现读者的真实提问（化名）
+• 让有类似困惑的人感到被理解
+
+<strong>二、问题拆解（400字）</strong>
+• 把复杂的问题分解为可理解的部分
+• 帮助读者看到自己的模式
+
+<strong>三、心理学视角（600字）</strong>
+• 用专业视角解释为什么会这样
+• 消除病耻感："这不是你的错"
+
+<strong>四、具体建议（500字）</strong>
+• 给出3-5条可执行的建议
+• 分短期和长期
+
+<strong>五、延伸阅读（200字）</strong>
+• 推荐相关的文章或书籍
+• 引导关注获取更多内容`
+  };
+  const typeNames={case:'案例故事型',knowledge:'知识科普型',emotion:'情感共鸣型',qa:'问答解疑型'};
+  let html=`<div class="result-box"><h4>${typeNames[type]}大纲：${title}</h4><pre>${outlines[type]}</pre></div>`;
+  document.getElementById('outline-result').innerHTML=html;
+}
+
+// ========== Preview ==========
+function updatePreview(){
+  const title=document.getElementById('preview-title').value;
+  const body=document.getElementById('preview-body').value;
+  const ctaVal=document.getElementById('preview-cta').value;
+  const ctas={
+    follow:'<div class="cta"><div style="font-size:14px;margin-bottom:8px;">关注「琥珀心光」，回复「手册」</div><div class="cta-btn">领取《情绪管理实用手册》</div></div>',
+    consult:'<div class="cta"><div style="font-size:14px;margin-bottom:8px;">首次心理咨询体验价99元/30分钟</div><div class="cta-btn">预约咨询</div></div>',
+    group:'<div class="cta"><div style="font-size:14px;margin-bottom:8px;">加入「情绪煎炼营」免费社群</div><div class="cta-btn">扫码加入</div></div>',
+    course:'<div class="cta"><div style="font-size:14px;margin-bottom:8px;">21天情绪管理训练营 早鸟价199元</div><div class="cta-btn">立即报名</div></div>',
+    share:'<div class="cta"><div style="font-size:14px;margin-bottom:8px;">觉得有帮助？转发给需要的朋友</div><div class="cta-btn">转发文章</div></div>'
+  };
+  let formatted=body
+    .replace(/^##\s+(.*$)/gm,'<h3 style="font-size:17px;color:var(--amber-dark);margin:16px 0 8px;">$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--amber-dark);">$1</strong>')
+    .replace(/^\d+\.\s+\*\*(.+?)\*\*/gm,'<p style="margin-left:16px;"><strong>$1</strong></p>')
+    .replace(/^---$/gm,'<div class="divider">* * *</div>')
+    .replace(/\n/g,'<br>');
+  document.getElementById('preview-box').innerHTML=`<h2>${title}</h2><div class="author">琥珀心光 · 心理咨询师</div><div>${formatted}</div>${ctas[ctaVal]}`;
+}
+updatePreview();
+function copyArticle(){const html=document.getElementById('preview-box').innerHTML;navigator.clipboard.writeText(html).then(()=>alert('已复制HTML格式，可粘贴到公众号编辑器'))}
+function exportHTML(){
+  const title=document.getElementById('preview-title').value;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;max-width:680px;margin:0 auto;padding:40px 20px;line-height:2;color:#333;}h2{text-align:center;font-size:22px;margin-bottom:8px;}p{margin-bottom:16px;text-align:justify;}</style></head><body>${document.getElementById('preview-box').innerHTML}</body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${title}.html`;a.click();
+}
+
+// ========== Calendar ==========
+let calDate=new Date();
+let plans=JSON.parse(localStorage.getItem('amber_plans')||'[]');
+function renderCalendar(){
+  const year=calDate.getFullYear(),month=calDate.getMonth();
+  document.getElementById('cal-month').textContent=`${year}年${month+1}月`;
+  const firstDay=new Date(year,month,1).getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const today=new Date();
+  let html='';
+  for(let i=0;i<firstDay;i++) html+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=today.getFullYear()===year&&today.getMonth()===month&&today.getDate()===d;
+    const dayPlans=plans.filter(p=>{const pd=new Date(p.date);return pd.getFullYear()===year&&pd.getMonth()===month&&pd.getDate()===d;});
+    let tags=dayPlans.map(p=>`<div class="cal-tag tag-${p.type}">${p.title.slice(0,8)}</div>`).join('');
+    html+=`<div class="cal-day ${isToday?'today':''}" onclick="selectDate('${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}')">`;
+    html+=`<div class="date-num">${d}</div>${tags}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+  renderWeekPlans();
+}
+function changeMonth(delta){calDate.setMonth(calDate.getMonth()+delta);renderCalendar();}
+function selectDate(d){document.getElementById('plan-date').value=d;}
+function addPlan(){
+  const date=document.getElementById('plan-date').value;
+  const type=document.getElementById('plan-type').value;
+  const title=document.getElementById('plan-title').value.trim();
+  const status=document.getElementById('plan-status').value;
+  if(!date||!title){alert('请填写日期和标题');return;}
+  plans.push({id:Date.now(),date,type,title,status});
+  localStorage.setItem('amber_plans',JSON.stringify(plans));
+  renderCalendar();
+  document.getElementById('plan-title').value='';
+  alert('计划已保存！');
+}
+function renderWeekPlans(){
+  const now=new Date();
+  const weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay());
+  const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+6);
+  const weekPlans=plans.filter(p=>{const pd=new Date(p.date);return pd>=weekStart&&pd<=weekEnd;}).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const typeNames={case:'琥珀观心',knowledge:'心理学小课堂',emotion:'心灵笔记',qa:'读者答疑'};
+  const statusNames={planned:'⏳计划中',writing:'✍️写作中',review:'👀待审核',done:'✅已发布'};
+  if(weekPlans.length===0){document.getElementById('week-plans').innerHTML='<div class="empty-state">本周暂无计划</div>';return;}
+  document.getElementById('week-plans').innerHTML=weekPlans.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><span style="font-size:12px;color:var(--gray);">${p.date}</span> <strong>${typeNames[p.type]}</strong> · ${p.title}</div><span style="font-size:12px;">${statusNames[p.status]}</span></div>`).join('');
+}
+renderCalendar();
+
+// ========== Data ==========
+let dataRecords=JSON.parse(localStorage.getItem('amber_data')||'[]');
+function addData(){
+  const rec={
+    date:document.getElementById('data-date').value,
+    title:document.getElementById('data-title').value.trim(),
+    reads:parseInt(document.getElementById('data-reads').value)||0,
+    newfans:parseInt(document.getElementById('data-newfans').value)||0,
+    likes:parseInt(document.getElementById('data-likes').value)||0,
+    watches:parseInt(document.getElementById('data-watches').value)||0
+  };
+  if(!rec.date||!rec.title){alert('请填写日期和标题');return;}
+  dataRecords.push(rec);
+  localStorage.setItem('amber_data',JSON.stringify(dataRecords));
+  renderData();
+  // update stats
+  const totalFans=170+dataRecords.reduce((s,r)=>s+r.newfans,0);
+  document.getElementById('stat-fans').textContent=totalFans;
+}
+function renderData(){
+  if(dataRecords.length===0){document.getElementById('data-list').innerHTML='<div class="empty-state">暂无数据记录</div>';return;}
+  const html=dataRecords.slice().reverse().map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong style="font-size:14px;">${r.title}</strong><span style="font-size:12px;color:var(--gray);">${r.date}</span></div><div style="display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--gray);"><span>👁 ${r.reads}</span><span>👍 ${r.likes}</span><span>👀 ${r.watches}</span><span>➕ ${r.newfans}粉</span></div></div>`).join('');
+  document.getElementById('data-list').innerHTML=html;
+}
+renderData();
+
+// ========== Utils ==========
+function copyText(btn){
+  const text=btn.parentElement.querySelector('pre,span').textContent;
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1500);});
+}
+// set today as default
+document.getElementById('data-date').valueAsDate=new Date();
+document.getElementById('plan-date').valueAsDate=new Date();
+</script>
+</body>
+</html>
